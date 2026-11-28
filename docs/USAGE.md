@@ -107,6 +107,10 @@ apps after cancellation. Double-clicking a card in selection mode does not launc
 - Enable **Minimize or close to the system tray** in Settings on a desktop with tray support.
   The tray menu shows available update counts and current download/check activity,
   with **Check for updates** and **Update All** using the existing confirmation workflow.
+- Under **Notifications and background**, enable **Use a black-and-white tray icon** and
+  click **Save** to switch to the high-contrast logo. The setting is remembered across
+  restarts. Clear the checkbox and save again to restore the color icon.
+  Both versions use the same compact size in the tray.
 - Use **Open TuxShelf** to return to the library, or open Settings directly from the tray.
   **Exit TuxShelf** quits; minimizing or closing the window hides it from the taskbar
   and keeps background checks and updates running while background mode is enabled.

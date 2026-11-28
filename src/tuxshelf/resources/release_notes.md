@@ -1,31 +1,20 @@
-# TuxShelf 0.6.7
+# TuxShelf 0.6.8
 
 ## New features
 
-- Use **Image link…** when adding or editing an application to download your own
-  custom icon from a direct HTTP or HTTPS image link. Saved icons stay available
-  offline in TuxShelf's managed icon cache, including after metadata refreshes.
-
-## Improvements
-
-- Image downloads show progress and can be cancelled without changing your current
-  icon. Invalid links, unreadable images and oversized downloads display an error
-  so you can try another link.
-- Release links, self-update checks and publishing now use the renamed
-  `Thilen03/TuxShelf` GitHub repository.
+- TuxShelf has a dedicated black-and-white logo designed to stay readable at
+  small tray sizes. Turn it on under **Settings → Notifications and background →
+  Use a black-and-white tray icon** and click **Save**. TuxShelf remembers your
+  choice across restarts. Clear the checkbox and save again to restore the
+  color icon.
 
 ## Bug fixes
 
-- Building from a project folder renamed from AppForge to TuxShelf no longer
-  fails because pip or PyInstaller launchers still reference the old folder.
+- On KDE Plasma, minimizing or closing TuxShelf to the tray now keeps the
+  selected tray icon visible. Update notifications still follow your Settings
+  preference.
 
 ## Installation/upgrade instructions
 
-Build or download `TuxShelf-0.6.7-x86_64.AppImage`, make it executable and launch it.
-Existing library entries and custom icons are preserved. No database migration is
-required.
-
-For an image link, use the image's direct URL rather than a web page. Downloads
-must fit within 10 MB and 16 million pixels. Downloaded images are converted to
-PNG, which must also fit within 10 MB. Local image selection remains available;
-**Use default** restores the application's embedded icon or a placeholder.
+Make `TuxShelf-0.6.8-x86_64.AppImage` executable and launch it. Your existing
+library and settings carry over. The tray icon starts in color.

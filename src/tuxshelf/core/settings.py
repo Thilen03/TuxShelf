@@ -136,6 +136,15 @@ class AppSettings:
         self._set_bool(KEY_BACKGROUND, bool(value))
 
     @property
+    def monochrome_tray_icon(self) -> bool:
+        # Keep the stored key used by the earlier grayscale option.
+        return self._bool("grayscale_tray_icon", False)
+
+    @monochrome_tray_icon.setter
+    def monochrome_tray_icon(self, value: bool) -> None:
+        self._set_bool("grayscale_tray_icon", value)
+
+    @property
     def start_at_login(self) -> bool:
         return self._bool("start_at_login", False)
 

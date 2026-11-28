@@ -1,17 +1,40 @@
 """System tray navigation, live update status and application shortcuts."""
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, Signal
-from PySide6.QtGui import QIcon
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QSystemTrayIcon
 
 from .. import APP_DISPLAY_NAME
 from ..core.library import FileState, file_state
 from .popups import RoundedMenu
 
+MONOCHROME_ICON_PATH = Path(__file__).resolve().parents[1] / "resources" / "tuxshelf-tray-monochrome.svg"
+
 
 def tray_available() -> bool:
     return QSystemTrayIcon.isSystemTrayAvailable()
+
+
+def _padded_icon(icon: QIcon, scale: float) -> QIcon:
+    if icon.isNull():
+        return icon
+    padded = QIcon()
+    for size in (16, 22, 24, 32, 44, 48, 64, 96, 128):
+        # Render physical sizes explicitly so screen scaling cannot change the padding.
+        artwork = icon.pixmap(QSize(size, size), 1.0)
+        width, height = artwork.width() * scale, artwork.height() * scale
+        bounds = QRectF((size - width) / 2, (size - height) / 2, width, height)
+        canvas = QPixmap(size, size)
+        canvas.fill(Qt.transparent)
+        painter = QPainter(canvas)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.drawPixmap(bounds, artwork, QRectF(artwork.rect()))
+        painter.end()
+        padded.addPixmap(canvas)
+    return padded
 
 
 def _label(text):
@@ -31,7 +54,10 @@ class TrayController(QObject):
 
     def __init__(self, icon: QIcon, parent=None):
         super().__init__(parent)
-        self.tray = QSystemTrayIcon(icon, self)
+        # The source artwork has different margins. Both marks should fill about 80% of the slot.
+        self._color_icon = _padded_icon(icon, 0.84)
+        self._monochrome_icon = _padded_icon(QIcon(str(MONOCHROME_ICON_PATH)), 0.90)
+        self.tray = QSystemTrayIcon(self._color_icon, self)
         self.tray.setToolTip(APP_DISPLAY_NAME)
         menu = RoundedMenu()
         menu.addAction(f"Open {APP_DISPLAY_NAME}", self.showRequested.emit)
@@ -57,6 +83,9 @@ class TrayController(QObject):
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(self._activated)
         self.tray.messageClicked.connect(self.showRequested.emit)
+
+    def set_monochrome(self, enabled: bool) -> None:
+        self.tray.setIcon(self._monochrome_icon if enabled else self._color_icon)
 
     def set_status(self, count, ready, checking=False, activity="Idle", running=False):
         summary = f"{count} application update{'s' if count != 1 else ''} available"

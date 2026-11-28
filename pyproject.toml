@@ -1,6 +1,6 @@
 [project]
 name = "tuxshelf"
-version = "0.6.7"
+version = "0.6.8"
 description = "A library and launcher for AppImages and other standalone Linux applications"
 requires-python = ">=3.10"
 dependencies = ["PySide6-Essentials>=6.6", "PySquashfsImage>=0.9", "zstandard>=0.22", "certifi>=2023.7"]

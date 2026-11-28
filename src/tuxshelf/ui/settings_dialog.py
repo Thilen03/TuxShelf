@@ -86,6 +86,10 @@ class SettingsDialog(QDialog):
         lay.addWidget(_hint("Keeps TuxShelf out of the taskbar when minimized or closed. Quit it "
                             "from the tray icon." if tray_available else
                             "No system tray was found on this desktop, so background running is unavailable."))
+        self.monochrome_tray_cb = QCheckBox("Use a black-and-white tray icon")
+        self.monochrome_tray_cb.setChecked(settings.monochrome_tray_icon)
+        self.monochrome_tray_cb.setEnabled(tray_available)
+        lay.addWidget(self.monochrome_tray_cb)
 
         lay.addSpacing(8)
         lay.addWidget(_label("Application menu shortcut"))
@@ -247,6 +251,8 @@ class SettingsDialog(QDialog):
         self.settings.notifications = self.notify_cb.isChecked()
         if self.bg_cb.isEnabled():
             self.settings.run_in_background = self.bg_cb.isChecked()
+        if self.monochrome_tray_cb.isEnabled():
+            self.settings.monochrome_tray_icon = self.monochrome_tray_cb.isChecked()
         self.settings.start_at_login = self.startup_cb.isChecked()
         self.settings.start_minimized = self.start_minimized_cb.isChecked()
         self.settings.card_badge_colors = self.badge_colors

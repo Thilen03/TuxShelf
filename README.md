@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.6.7-2B63D9">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.8-2B63D9">
   <img alt="platform" src="https://img.shields.io/badge/platform-Linux-informational">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-blue">
   <img alt="Qt" src="https://img.shields.io/badge/Qt-6%20(PySide6)-41cd52">
@@ -26,20 +26,15 @@ shortcuts, check for updates and restore previous versions. It supports AppImage
 standalone ELF binaries and `#!` scripts. Existing local files stay where they are;
 TuxShelf reads their metadata without running them.
 
-## What's new in 0.6.7
+## What's new in 0.6.8
 
-- **Custom icons from image links.** Paste a direct HTTP/HTTPS image URL when
-  adding or editing an application. TuxShelf downloads and previews the image,
-  then keeps the saved icon available offline in its managed cache.
-- Downloads run in the background and can be cancelled. Invalid images and
-  oversized downloads leave your existing icon unchanged.
-- Release links, self-updates and publishing checks use the renamed TuxShelf
-  GitHub repository.
-- AppImage builds use the build environment's Python directly, avoiding broken
-  launcher paths after the project folder is renamed.
+- **Black-and-white tray icon.** In Settings under **Notifications and background**,
+  enable **Use a black-and-white tray icon** and click **Save**. You can return to
+  the color icon by clearing the checkbox and saving again.
+- Both tray icons now use the same, smaller footprint. Closing or minimizing to
+  the tray keeps the selected icon visible on KDE Plasma.
 
-See the [full 0.6.7 release notes](releases/RELEASE_NOTES_v0.6.7.md) and
-[custom icon guide](docs/USAGE.md#custom-application-icons).
+See the [full 0.6.8 release notes](releases/RELEASE_NOTES_v0.6.8.md).
 
 ## Features
 
@@ -53,8 +48,9 @@ See the [full 0.6.7 release notes](releases/RELEASE_NOTES_v0.6.7.md) and
 - **Update safely.** File validation, published SHA-256/SHA-512 checksums, atomic
   replacement, automatic backups and rollback. New downloads never overwrite existing files.
 - **Organize and launch.** Search, categories, filters, sorting, favorites, desktop-menu
-  shortcuts, custom icons and named launch profiles with their own environment,
-  arguments, working directory and terminal settings.
+  shortcuts, [custom icons](docs/USAGE.md#custom-application-icons) and named
+  launch profiles with their own environment, arguments, working directory and
+  terminal settings.
 - **Manage your library.** App details, in-app release notes, export/import, storage
   overview and backup cleanup, plus tools to locate moved files and fix execute permissions.
   Select several apps to change categories or update settings, create menu shortcuts,

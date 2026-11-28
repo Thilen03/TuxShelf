@@ -2,14 +2,18 @@
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize
+from PySide6.QtGui import QColor, QIcon, QPixmap
+from PySide6.QtWidgets import QPushButton
 
 from test_gui import qapp  # noqa: F401
 from tuxshelf.core.models import AppEntry, UpdateStatus
+from tuxshelf.core.settings import AppSettings
 from tuxshelf.core.tray import TrayShortcuts, FAVORITES_KEY, RECENT_KEY
 from tuxshelf.core.updates.installer import InstallCancelled, InstallResult
 from tuxshelf.ui.tray import TrayController
 from tuxshelf.ui.main_window import MainWindow
+from tuxshelf.ui.settings_dialog import SettingsDialog
 
 
 def add(service, tmp_path, name="Tool"):
@@ -61,6 +65,77 @@ def test_corrupt_preferences(service, raw):
     service.db.set_setting(RECENT_KEY, raw)
     s = TrayShortcuts(service.db)
     assert s.favorites == [] and s.recent == []
+
+
+@pytest.mark.parametrize("theme_mode", ["light", "dark"])
+def test_monochrome_tray_setting_applies_and_persists(qapp, service, monkeypatch, theme_mode):
+    import tuxshelf.ui.main_window as mw
+
+    monkeypatch.setattr(mw, "tray_available", lambda: True)
+    pixmap = QPixmap(24, 24)
+    pixmap.fill(QColor(200, 50, 10, 160))
+    icon = QIcon(pixmap)
+    settings = AppSettings(service.db)
+    settings.theme_mode = theme_mode
+    settings.hide_release_notes = True
+
+    def tray_image(win):
+        return win.tray.tray.icon().pixmap(QSize(24, 24), 1.0).toImage()
+
+    def change_preference(dialog, *, save):
+        assert dialog.monochrome_tray_cb.isEnabled()
+        assert dialog.monochrome_tray_cb.isChecked() == settings.monochrome_tray_icon
+        dialog.monochrome_tray_cb.click()
+        if save:
+            dialog.findChild(QPushButton, "primary").click()
+        else:
+            dialog.reject()
+        return dialog.result()
+
+    win = MainWindow(service, settings=settings, tray_icon=icon)
+    win.setWindowIcon(icon)
+    try:
+        original = tray_image(win)
+        assert not settings.monochrome_tray_icon
+        assert original.pixelColor(0, 0).alpha() == 0
+        assert original.pixelColor(12, 12) == pixmap.toImage().pixelColor(12, 12)
+
+        monkeypatch.setattr(SettingsDialog, "exec", lambda dlg: change_preference(dlg, save=False))
+        win.open_settings()
+        assert not settings.monochrome_tray_icon
+        assert tray_image(win) == original
+
+        monkeypatch.setattr(SettingsDialog, "exec", lambda dlg: change_preference(dlg, save=True))
+        win.open_settings()
+        monochrome = tray_image(win)
+        assert monochrome.pixelColor(0, 0).alpha() == 0
+        assert monochrome.pixelColor(12, 2).alpha() < 128
+        assert monochrome.pixelColor(8, 8) == QColor("black")
+        assert monochrome.pixelColor(12, 4) == QColor("#e8e8e8")
+        assert win.windowIcon().cacheKey() == icon.cacheKey()
+    finally:
+        win.close()
+
+    restored = MainWindow(service, tray_icon=icon)
+    try:
+        assert restored.settings.monochrome_tray_icon
+        assert tray_image(restored) == monochrome
+        restored.open_settings()
+        assert not restored.settings.monochrome_tray_icon
+        assert tray_image(restored) == original
+    finally:
+        restored.close()
+
+
+def test_saving_without_a_tray_preserves_icon_preference(qapp, service):
+    service.db.set_setting("grayscale_tray_icon", "1")
+    settings = AppSettings(service.db)
+    dialog = SettingsDialog(settings, tray_available=False)
+    assert dialog.monochrome_tray_cb.isChecked()
+    assert not dialog.monochrome_tray_cb.isEnabled()
+    dialog.findChild(QPushButton, "primary").click()
+    assert dialog.result() == SettingsDialog.DialogCode.Accepted
+    assert settings.monochrome_tray_icon
 
 
 def test_menu_shortcuts_missing_removed_and_ids(qapp, service, tmp_path):
@@ -159,16 +234,24 @@ def test_notifications_once_and_no_false_up_to_date(window, service, tmp_path, m
     assert len(sent) == 2
 
 
-def test_notification_preference_includes_close_hint(window, monkeypatch):
+@pytest.mark.parametrize("notifications", [True, False])
+def test_close_to_tray_is_quiet(window, monkeypatch, notifications):
     sent = []
-    window.settings.notifications = False
+    window.settings.notifications = notifications
     window.settings.run_in_background = True
+    window.settings.monochrome_tray_icon = True
     window.apply_settings()
     monkeypatch.setattr(window.tray, "message", lambda *a: sent.append(a))
-    window._notify("Title", "Body")
+    window.show()
+    icon_key = window.tray.tray.icon().cacheKey()
     assert not window.close()
     assert not sent
     assert not window.isVisible()
+    assert window.tray.visible
+    assert window.tray.tray.icon().cacheKey() == icon_key
+
+    window._notify("Title", "Body")
+    assert sent == ([("Title", "Body")] if notifications else [])
 
 
 def test_hidden_batch_summary_once_and_failures_no_modal(window, service, tmp_path, monkeypatch):

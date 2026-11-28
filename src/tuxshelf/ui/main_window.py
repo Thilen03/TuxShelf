@@ -105,7 +105,6 @@ class MainWindow(QMainWindow):
         self._self_install: SelfInstallJob | None = None
         self._self_progress: QProgressDialog | None = None
         self._tray_check = False
-        self._tray_hint_shown = False
         self.shortcuts = TrayShortcuts(service.db)
         self._issue_notified = set()
         self.tray: TrayController | None = None
@@ -1148,6 +1147,7 @@ class MainWindow(QMainWindow):
         """Apply preferences that affect the running window (tray icon, quit behaviour)."""
         background = bool(self.tray is not None and self.settings.run_in_background)
         if self.tray is not None:
+            self._tray_call("set_monochrome", self.settings.monochrome_tray_icon)
             self._tray_call("set_visible", background)
             background = background and self.tray is not None
         app = QApplication.instance()
@@ -1710,10 +1710,6 @@ class MainWindow(QMainWindow):
         self.setWindowState(self.windowState() & ~Qt.WindowMinimized)
         if handle is not None:
             handle.setWindowState(handle.windowState() & ~Qt.WindowMinimized)
-        if not self._tray_hint_shown and self.settings.notifications:
-            self._tray_hint_shown = True
-            self._tray_call("message", "TuxShelf is still running",
-                            "It keeps checking for updates. Use the tray icon to open or quit it.")
         return True
 
     def closeEvent(self, ev):
